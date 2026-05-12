@@ -8,60 +8,54 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [0.3.0] - unreleased
 
 ### Added
-- New `override-accept-prefs` setting (default **off**) so the toggle no
-  longer silently changes daemon settings. Users who *want* the
-  extension to apply accept-routes / accept-dns on every connect can
-  flip it on. The accept-routes / accept-dns rows in prefs are
-  desensitised when the override is off.
-- Privileges section in prefs now contains two ExpanderRows with
-  copy-pasteable instructions for passwordless setups:
-  - `sudo tailscale set --operator=$USER`
-  - sudoers drop-in (`/etc/sudoers.d/tailscale` with NOPASSWD) plus
-    `alias tailscale='sudo tailscale'`.
-
-### Changed
-- Peers list flattened: each peer is a single clickable row showing
-  name, OS, primary IPv4 and tags. Click copies the IP. The chevron and
-  empty per-peer submenus (broken in GNOME Shell 50) are gone. SSH /
-  Ping helpers retired for now.
-
-## [0.2.0]
-
-### Added
-- Green/grey status dots next to every peer and exit-node row, drawn
-  by `St.Widget` and styled in `stylesheet.css` (`tailscale-dot-online`,
-  `-offline`).
-- `lib/util.js` containing pure helpers, separately unit-tested with
-  Node's built-in test runner.
+- New `peer-click-action` setting (`copy-ip` / `copy-dns`). The peers
+  list shows a *Click peer to copy* row in prefs to switch between
+  copying the Tailscale IPv4 or the MagicDNS name. Default is IP.
+- New `override-accept-prefs` setting (default **off**). Toggling
+  Tailscale on now leaves daemon configuration alone. When the
+  override is on, the extension follows up `tailscale up` with
+  `tailscale set --accept-routes=… --accept-dns=…`.
+- Privileges section in prefs: two `Adw.ExpanderRow`s with
+  copy-pasteable instructions for passwordless setups
+  (`tailscale set --operator=$USER` and a sudoers `NOPASSWD` recipe
+  written via `echo "$USER …" | sudo tee`).
+- Green/grey status dots next to every peer, exit-node candidate, and
+  the *Self* row, drawn by `St.Widget` and styled in `stylesheet.css`.
+- `lib/util.js` of pure helpers, separately unit-tested with Node's
+  built-in `node:test` runner (23 tests).
 - `Makefile` with `install`, `link`, `uninstall`, `pack`, `lint`,
   `test`, `schema`, `schema-check`, `ci`, `enable`, `prefs`, `log`.
-- GitHub Actions: CI (lint + tests + schema validation) and release
-  (builds a packable zip on tag push).
-- Detection of missing `tailscale` CLI with an in-menu link.
-- Distinct handling of `BackendState` values: `NeedsLogin`, `Stopped`,
-  `Starting`, `Running`, `NoState`. Auth URL surfaced when login is
-  required.
-- pkexec cancellation now reports as "Authentication cancelled".
-- All errors are logged via `console.error('[tailscale]', ...)` for
-  `journalctl` debugging.
+- GitHub Actions: CI (lint + schema + tests) on push/PR, plus a
+  release workflow that publishes a `.shell-extension.zip` on tag push.
+- Distinct error handling for `BackendState` values (`NeedsLogin`,
+  `Stopped`, `Starting`, `Running`, `NoState`); auth URL surfaced when
+  login is required; pkexec dismissal classified as a soft cancel; CLI
+  missing detected up front. All errors are also `console.error('[tailscale]', …)`.
 
 ### Changed
-- UUID renamed from `tailscale@noble.local` to
-  `tailscale@Joshwaamein.github.io`.
-- `osLabel()` now returns plain text labels (`Linux`, `iOS`, `macOS`,
-  `Windows`, `Android`) instead of emoji.
-- Peer/exit-node row formatting: name + OS + tags, no emoji decorations.
-- `install.sh` defaults to a copy install. `--link` is dev-only and now
+- `tailscale up` is now flag-less. Settings live in the daemon, the
+  extension just (re)connects. No more "must mention all" errors and
+  no risk of clobbering unrelated config.
+- `--exit-node` now receives the peer's IPv4 (with short-name fallback)
+  rather than the FQDN, which modern Tailscale rejects.
+- Peers list flattened: each peer is a single clickable row showing
+  name, OS, IPv4, and tags. Removed the per-peer submenu (chevron
+  suggested actions that didn't exist; nested submenus were also flaky
+  in GNOME Shell 50). SSH / Ping helpers retired with it.
+- `osLabel()` returns plain text (`Linux`, `iOS`, `macOS`, `Windows`,
+  `Android`) instead of emoji.
+- UUID is `tailscale@Joshwaamein.github.io`.
+- `install.sh` defaults to a copy install. `--link` is dev-only and
   prints a loud warning about the source-tree deletion risk.
-- `--uninstall` only removes the symlink (not its target) when the
+- `--uninstall` only removes the symlink, never its target, when the
   destination is a symlink.
 
 ### Fixed
 - **Toggle only worked once.** `setToggleState()` was re-firing the
   user `toggled` signal on every poll, so subsequent flicks raced
-  with the in-flight `up`/`down`. Programmatic state updates now block
-  the signal handler, and `_setEnabled()` no-ops when already in the
-  desired state.
+  with the in-flight `up`/`down`. Programmatic state updates now
+  block the signal handler, and `_setEnabled()` no-ops when already
+  in the desired state.
 
 ## [0.1.0] - initial private version
 - Panel indicator, toggle, peers list, exit-node picker, prefs.

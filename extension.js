@@ -620,57 +620,6 @@ class TailscaleIndicator extends PanelMenu.Button {
         }
         this._refresh();
     }
-
-    _sshTo(peer) {
-        const user = GLib.get_user_name();
-        const host = stripTrailingDot(peer.DNSName) ||
-                     peer.TailscaleIPs?.[0] || peer.HostName;
-        if (!host) {
-            notify(_('Tailscale'), _('Peer has no resolvable address'));
-            return;
-        }
-        const cmd = `ssh ${user}@${host}`;
-        const candidates = [
-            ['gnome-terminal', '--', 'bash', '-c', `${cmd}; exec bash`],
-            ['kgx', '--', 'bash', '-c', `${cmd}; exec bash`],
-            ['ptyxis', '--', 'bash', '-c', `${cmd}; exec bash`],
-            ['xterm', '-e', cmd],
-        ];
-        const tried = [];
-        for (const argv of candidates) {
-            tried.push(argv[0]);
-            if (!findInPath(argv[0]))
-                continue;
-            try {
-                const proc = new Gio.Subprocess({argv, flags: Gio.SubprocessFlags.NONE});
-                proc.init(null);
-                return;
-            } catch (e) {
-                logError(`failed to spawn ${argv[0]}:`, e);
-            }
-        }
-        notify(_('Tailscale'),
-            `${_('No supported terminal emulator found. Tried')}: ${tried.join(', ')}`);
-    }
-
-    async _ping(peer) {
-        const target = peer.TailscaleIPs?.[0] || stripTrailingDot(peer.DNSName);
-        if (!target) {
-            notify(_('Tailscale'), _('Peer has no resolvable address'));
-            return;
-        }
-        const res = await runAsync([TAILSCALE_BIN, 'ping', '-c', '1', target]);
-        const name = shortName(peer.DNSName, peer.HostName);
-        if (!res.ok) {
-            const detail = firstLine(res.stderr) || firstLine(res.stdout) ||
-                _('Peer unreachable');
-            notify(`${_('Ping')} ${name}`, detail);
-            return;
-        }
-        const summary = (res.stdout || '').split('\n').slice(0, 4).join('\n').trim()
-            || _('OK');
-        notify(`${_('Ping')} ${name}`, summary);
-    }
 });
 
 // ---------------------------------------------------------------------------

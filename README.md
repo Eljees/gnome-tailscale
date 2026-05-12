@@ -14,25 +14,32 @@ GNOME Shell 48 / 49 / 50 (the GJS ESM era).
 ## Features
 
 - Panel icon that reflects daemon state (connected / disconnected).
-- Toggle switch that runs `tailscale up` / `tailscale down` (via
-  `pkexec` by default).
-- **Self** row showing this machine's hostname, tailnet IP, and OS —
-  click to copy the IP.
+- Toggle switch that runs `tailscale up` / `tailscale down`. Uses
+  `pkexec` by default; turn that off in prefs once you've configured
+  passwordless `tailscale` (instructions are in the prefs window).
+- **Non-destructive by default.** Toggling on simply runs `tailscale
+  up` and leaves your daemon configuration alone. The
+  *Override accept-routes / accept-dns* switch in prefs lets you opt
+  into applying those flags via `tailscale set` after `up`.
+- **Self** row showing this machine's hostname, MagicDNS short name,
+  and OS, with an online/offline dot. Click copies the Tailscale IPv4.
 - **Exit Node** sub-menu: every peer reported with
   `--advertise-exit-node` is listed dynamically, with a green/grey dot
-  for online/offline and the OS in plain text. Pick one to apply, or
-  pick "None" to clear.
+  and the OS in plain text. Pick one to apply, or *None* to clear.
 - **Peers** sub-menu listing all peers from `tailscale status --json`.
-  Each row carries an online/offline dot, the OS, and per-peer actions:
-  copy IP, copy DNS, ping, or SSH in a terminal.
+  Each row shows the dot, name, OS, primary IPv4 and any tags
+  (`exit`, `active`). Click copies the IPv4 (or the MagicDNS name —
+  configurable in prefs).
 - Quick links to the admin console, manual refresh, and preferences.
-- Configurable status poll interval and which `up` flags to apply.
 - Distinct, actionable error messages: missing CLI, daemon not running,
-  login required (with auth URL), pkexec cancelled, etc.
+  login required (with auth URL), pkexec cancelled, etc. Errors are
+  also logged to `journalctl` with a `[tailscale]` prefix.
 
 > Nothing about the peer/exit-node lists is hard-coded. They are
 > rebuilt every poll from `tailscale status --json`. Test fixtures
-> under `tests/fixtures/` are only used by unit tests.
+> under `tests/fixtures/` use the RFC-reserved CGNAT range
+> (`100.64.0.0/10`) and Tailscale's documented IPv6 prefix; they are
+> only consumed by unit tests.
 
 ## Requirements
 
@@ -89,10 +96,12 @@ gnome-extensions prefs tailscale@Joshwaamein.github.io
 |---|---|---|
 | Poll interval | 5 s | How often the panel polls `tailscale status --json`. |
 | Show offline peers | on | Whether offline peers appear in the **Peers** submenu. |
-| Accept subnet routes | on | Adds `--accept-routes` to `tailscale up`. |
-| Accept MagicDNS | on | Adds `--accept-dns` to `tailscale up`. |
-| Allow LAN when using exit node | on | Adds `--exit-node-allow-lan-access=true`. |
-| Use pkexec for up/down | on | Run privileged commands via `pkexec`. Turn off if you have configured `tailscale set --operator=$USER`. |
+| Click peer to copy | Tailscale IP | Whether clicking a peer row copies its IPv4 or its MagicDNS name. |
+| Override accept-routes / accept-dns on connect | **off** | When on, runs `tailscale set --accept-routes=… --accept-dns=…` after `tailscale up`. When off (default), the toggle never changes daemon settings. |
+| Accept subnet routes | on | Pushed via `tailscale set` only when the override above is on. |
+| Accept MagicDNS | on | Pushed via `tailscale set` only when the override above is on. |
+| Allow LAN when using exit node | on | Adds `--exit-node-allow-lan-access=true` when picking an exit node. |
+| Use pkexec for up/down | on | Run privileged commands via `pkexec` (a polkit password dialog). Turn off after configuring passwordless Tailscale — see *Privileges* in the prefs window for two ways to do that. |
 
 ## Troubleshooting
 
