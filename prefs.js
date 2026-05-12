@@ -158,12 +158,13 @@ export default class TailscalePreferences extends ExtensionPreferences {
         });
         privGroup.add(optB);
         optB.add_row(infoRow(
-            "Add a sudoers drop-in:\n\n" +
-            "    sudo visudo -f /etc/sudoers.d/tailscale\n\n" +
-            "Add the line (replace `noble` with your username):\n\n" +
-            "    noble ALL=(root) NOPASSWD: /usr/bin/tailscale\n\n" +
-            "Then alias it in your shell so all your existing tailscale\n" +
-            "commands keep working:\n\n" +
+            "Write a sudoers drop-in (substitutes your current username\n" +
+            "via $USER — sudo itself does NOT expand shell variables):\n\n" +
+            "    echo \"$USER ALL=(root) NOPASSWD: /usr/bin/tailscale\" \\\n" +
+            "      | sudo tee /etc/sudoers.d/tailscale\n" +
+            "    sudo chmod 0440 /etc/sudoers.d/tailscale\n\n" +
+            "Then alias it in your shell so existing tailscale commands\n" +
+            "keep working without typing sudo:\n\n" +
             "    alias tailscale='sudo tailscale'\n\n" +
             "With either Option A or B in place you can turn the\n" +
             "`Use pkexec` switch above off."
