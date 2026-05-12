@@ -5,6 +5,6 @@
     "shell-version": ["48", "49", "50"],
     "url": "https://github.com/Joshwaamein/gnome-tailscale",
     "settings-schema": "org.gnome.shell.extensions.tailscale",
-    "version-name": "0.2.0",
-    "version": 2
+    "version-name": "0.3.0",
+    "version": 3
 }

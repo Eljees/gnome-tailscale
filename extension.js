@@ -447,6 +447,10 @@ class TailscaleIndicator extends PanelMenu.Button {
             return;
         }
 
+        // Each peer is a flat clickable row: click copies the peer's
+        // primary IPv4 to the clipboard. Nested submenus inside the
+        // peers submenu were flaky in GNOME Shell 50 and the chevron
+        // suggested submenus where there were none.
         sortPeers(visible).forEach(p => {
             const name = shortName(p.DNSName, p.HostName);
             const ip = p.TailscaleIPs?.[0] ?? '';
@@ -455,43 +459,23 @@ class TailscaleIndicator extends PanelMenu.Button {
             if (p.ExitNode) tags.push(_('exit'));
             if (p.Active)   tags.push(_('active'));
             const tagStr = tags.length ? ` [${tags.join(', ')}]` : '';
-            const label = `${name}${os ? `  — ${os}` : ''}${tagStr}`;
+            // Show the IP inline so the user can read it without
+            // copying. No chevron, no submenu, just a row.
+            const ipPart = ip ? `  ${ip}` : '';
+            const label = `${name}${os ? `  — ${os}` : ''}${ipPart}${tagStr}`;
 
-            const sub = new PopupMenu.PopupSubMenuMenuItem(label);
-            prependActor(sub, makeStatusDot(p.Online));
-
+            const item = new PopupMenu.PopupMenuItem(label);
+            prependActor(item, makeStatusDot(p.Online));
             if (ip) {
-                const ipItem = new PopupMenu.PopupMenuItem(`${_('Copy IP')}: ${ip}`);
-                ipItem.connect('activate', () => {
+                item.connect('activate', () => {
                     copyToClipboard(ip);
                     notify(_('Copied'), `${ip} (${name})`);
                 });
-                sub.menu.addMenuItem(ipItem);
+            } else {
+                item.setSensitive(false);
             }
 
-            if (p.DNSName) {
-                const dns = stripTrailingDot(p.DNSName);
-                const dnsItem = new PopupMenu.PopupMenuItem(`${_('Copy DNS')}: ${dns}`);
-                dnsItem.connect('activate', () => {
-                    copyToClipboard(dns);
-                    notify(_('Copied'), dns);
-                });
-                sub.menu.addMenuItem(dnsItem);
-            }
-
-            if (p.Online && ip) {
-                const sshItem = new PopupMenu.PopupMenuItem(_('SSH in Terminal'));
-                sshItem.connect('activate', () => this._sshTo(p));
-                sub.menu.addMenuItem(sshItem);
-            }
-
-            if (p.Online) {
-                const pingItem = new PopupMenu.PopupMenuItem(_('Ping'));
-                pingItem.connect('activate', () => this._ping(p));
-                sub.menu.addMenuItem(pingItem);
-            }
-
-            this._peersSubMenu.menu.addMenuItem(sub);
+            this._peersSubMenu.menu.addMenuItem(item);
         });
     }
 
@@ -574,11 +558,11 @@ class TailscaleIndicator extends PanelMenu.Button {
                 return;
             }
 
-            // After a successful `up`, push the user's accept-routes /
-            // accept-dns prefs via `tailscale set`. This avoids
-            // `tailscale up`'s "must mention all" error and doesn't clobber
-            // unrelated config (operator, advertise-routes, hostname, ...).
-            if (enable) {
+            // Only push accept-routes / accept-dns if the user has
+            // explicitly opted in. Default behaviour is to leave the
+            // daemon's existing config alone — `tailscale up` is a pure
+            // (re)connect, no settings change.
+            if (enable && this._settings.get_boolean('override-accept-prefs')) {
                 const setArgs = buildSetAcceptArgs({
                     acceptRoutes: this._settings.get_boolean('accept-routes'),
                     acceptDns:    this._settings.get_boolean('accept-dns'),

@@ -12,15 +12,20 @@
       <summary>Show offline peers</summary>
       <description>Whether to list peers that are currently offline.</description>
     </key>
+    <key name="override-accept-prefs" type="b">
+      <default>false</default>
+      <summary>Override accept-routes / accept-dns on connect</summary>
+      <description>When true, toggling Tailscale on will explicitly apply the accept-routes and accept-dns prefs below via 'tailscale set'. When false (default), toggling on simply runs 'tailscale up' and leaves your existing daemon config untouched.</description>
+    </key>
     <key name="accept-routes" type="b">
       <default>true</default>
       <summary>Accept subnet routes</summary>
-      <description>Whether to accept subnet routes from the tailnet when bringing up Tailscale.</description>
+      <description>Whether to accept subnet routes from the tailnet. Only applied when override-accept-prefs is true.</description>
     </key>
     <key name="accept-dns" type="b">
       <default>true</default>
       <summary>Accept MagicDNS</summary>
-      <description>Whether to use MagicDNS when bringing up Tailscale.</description>
+      <description>Whether to use MagicDNS. Only applied when override-accept-prefs is true.</description>
     </key>
     <key name="exit-node-allow-lan" type="b">
       <default>true</default>

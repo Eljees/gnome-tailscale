@@ -5,7 +5,27 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.2.0] - unreleased
+## [0.3.0] - unreleased
+
+### Added
+- New `override-accept-prefs` setting (default **off**) so the toggle no
+  longer silently changes daemon settings. Users who *want* the
+  extension to apply accept-routes / accept-dns on every connect can
+  flip it on. The accept-routes / accept-dns rows in prefs are
+  desensitised when the override is off.
+- Privileges section in prefs now contains two ExpanderRows with
+  copy-pasteable instructions for passwordless setups:
+  - `sudo tailscale set --operator=$USER`
+  - sudoers drop-in (`/etc/sudoers.d/tailscale` with NOPASSWD) plus
+    `alias tailscale='sudo tailscale'`.
+
+### Changed
+- Peers list flattened: each peer is a single clickable row showing
+  name, OS, primary IPv4 and tags. Click copies the IP. The chevron and
+  empty per-peer submenus (broken in GNOME Shell 50) are gone. SSH /
+  Ping helpers retired for now.
+
+## [0.2.0]
 
 ### Added
 - Green/grey status dots next to every peer and exit-node row, drawn
