@@ -1,0 +1,42 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install build deps
+        run: sudo apt-get update && sudo apt-get install -y libglib2.0-bin zip
+
+      - name: Build extension zip
+        run: make pack
+
+      - name: Show artifact
+        run: ls -lah dist/
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*.shell-extension.zip
+          generate_release_notes: true
+          body: |
+            Install with:
+
+            ```
+            gnome-extensions install --force tailscale@Joshwaamein.github.io.shell-extension.zip
+            ```
+
+            Then log out and back in, and:
+
+            ```
+            gnome-extensions enable tailscale@Joshwaamein.github.io
+            ```

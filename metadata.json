@@ -1,0 +1,10 @@
+{
+    "uuid": "tailscale@Joshwaamein.github.io",
+    "name": "Tailscale",
+    "description": "Control and monitor Tailscale from the GNOME panel: toggle the daemon, copy IPs of peers in your tailnet, pick an exit node, and open the admin console.",
+    "shell-version": ["48", "49", "50"],
+    "url": "https://github.com/Joshwaamein/gnome-tailscale",
+    "settings-schema": "org.gnome.shell.extensions.tailscale",
+    "version-name": "0.2.0",
+    "version": 2
+}

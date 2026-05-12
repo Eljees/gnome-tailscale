@@ -1,0 +1,30 @@
+.tailscale-icon {
+    icon-size: 16px;
+}
+
+.tailscale-status {
+    font-weight: bold;
+}
+
+/* Online/offline dot prepended to peer & exit-node menu items.
+ *
+ * 10×10 px circle with a thin border so it stays visible on both
+ * light and dark themes. The 8px right margin keeps the label off
+ * the dot.
+ */
+.tailscale-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 5px;
+    margin: 0 8px 0 0;
+    border: 1px solid rgba(0, 0, 0, 0.2);
+}
+
+.tailscale-dot-online {
+    background-color: #2ecc40;        /* green */
+    box-shadow: 0 0 4px rgba(46, 204, 64, 0.6);
+}
+
+.tailscale-dot-offline {
+    background-color: #888888;        /* grey */
+}

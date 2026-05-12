@@ -1,0 +1,59 @@
+{
+  "Version": "1.66.0",
+  "BackendState": "Running",
+  "TailscaleIPs": ["100.64.0.1", "fd7a:115c:a1e0::1"],
+  "Self": {
+    "ID": "self",
+    "HostName": "thinkpad",
+    "DNSName": "thinkpad.tailnet-foo.ts.net.",
+    "OS": "linux",
+    "TailscaleIPs": ["100.64.0.1"],
+    "Online": true
+  },
+  "Peer": {
+    "abc": {
+      "ID": "abc",
+      "HostName": "phone",
+      "DNSName": "phone.tailnet-foo.ts.net.",
+      "OS": "iOS",
+      "TailscaleIPs": ["100.64.0.2"],
+      "Online": true,
+      "ExitNodeOption": false,
+      "ExitNode": false,
+      "Active": true
+    },
+    "def": {
+      "ID": "def",
+      "HostName": "homelab",
+      "DNSName": "homelab.tailnet-foo.ts.net.",
+      "OS": "linux",
+      "TailscaleIPs": ["100.64.0.3"],
+      "Online": true,
+      "ExitNodeOption": true,
+      "ExitNode": true,
+      "Active": false
+    },
+    "ghi": {
+      "ID": "ghi",
+      "HostName": "old-laptop",
+      "DNSName": "old-laptop.tailnet-foo.ts.net.",
+      "OS": "windows",
+      "TailscaleIPs": ["100.64.0.4"],
+      "Online": false,
+      "ExitNodeOption": true,
+      "ExitNode": false,
+      "Active": false
+    },
+    "jkl": {
+      "ID": "jkl",
+      "HostName": "Aardvark",
+      "DNSName": "aardvark.tailnet-foo.ts.net.",
+      "OS": "linux",
+      "TailscaleIPs": ["100.64.0.5"],
+      "Online": true,
+      "ExitNodeOption": false,
+      "ExitNode": false,
+      "Active": false
+    }
+  }
+}

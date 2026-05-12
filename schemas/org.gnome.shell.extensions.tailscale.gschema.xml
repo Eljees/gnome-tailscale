@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist gettext-domain="tailscale">
+  <schema id="org.gnome.shell.extensions.tailscale" path="/org/gnome/shell/extensions/tailscale/">
+    <key name="poll-interval" type="i">
+      <default>5</default>
+      <range min="2" max="60"/>
+      <summary>Status polling interval (seconds)</summary>
+      <description>How often to refresh Tailscale status in the panel menu.</description>
+    </key>
+    <key name="show-offline-peers" type="b">
+      <default>true</default>
+      <summary>Show offline peers</summary>
+      <description>Whether to list peers that are currently offline.</description>
+    </key>
+    <key name="accept-routes" type="b">
+      <default>true</default>
+      <summary>Accept subnet routes</summary>
+      <description>Whether to accept subnet routes from the tailnet when bringing up Tailscale.</description>
+    </key>
+    <key name="accept-dns" type="b">
+      <default>true</default>
+      <summary>Accept MagicDNS</summary>
+      <description>Whether to use MagicDNS when bringing up Tailscale.</description>
+    </key>
+    <key name="exit-node-allow-lan" type="b">
+      <default>true</default>
+      <summary>Allow LAN access when using exit node</summary>
+      <description>Whether to allow direct access to the local network while routed through an exit node.</description>
+    </key>
+    <key name="pkexec-for-toggle" type="b">
+      <default>true</default>
+      <summary>Use pkexec for up/down</summary>
+      <description>Use pkexec to elevate privileges when running 'tailscale up' / 'tailscale down'.</description>
+    </key>
+  </schema>
+</schemalist>
