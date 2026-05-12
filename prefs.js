@@ -43,6 +43,28 @@ export default class TailscalePreferences extends ExtensionPreferences {
             Gio.SettingsBindFlags.DEFAULT);
         statusGroup.add(showOfflineRow);
 
+        // Peer click action — choose between copying the IP or the DNS name.
+        const peerClickRow = new Adw.ComboRow({
+            title: 'Click peer to copy',
+            subtitle: 'Default action when you click a peer in the menu.',
+        });
+        const peerClickModel = new Gtk.StringList();
+        peerClickModel.append('Tailscale IP');
+        peerClickModel.append('MagicDNS name');
+        peerClickRow.model = peerClickModel;
+        // Keep selected index in sync with the gschema string.
+        const setSelected = () => {
+            peerClickRow.selected =
+                settings.get_string('peer-click-action') === 'copy-dns' ? 1 : 0;
+        };
+        setSelected();
+        peerClickRow.connect('notify::selected', () => {
+            settings.set_string('peer-click-action',
+                peerClickRow.selected === 1 ? 'copy-dns' : 'copy-ip');
+        });
+        settings.connect('changed::peer-click-action', setSelected);
+        statusGroup.add(peerClickRow);
+
         // ---------------------------------------------------------------
         // Connection group
         // ---------------------------------------------------------------

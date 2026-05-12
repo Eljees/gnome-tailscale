@@ -215,7 +215,8 @@ class TailscaleIndicator extends PanelMenu.Button {
         // settings change watchers -------------------------------------------
         this._settingsSignals.push(
             this._settings.connect('changed::poll-interval', () => this._restartPolling()),
-            this._settings.connect('changed::show-offline-peers', () => this._render())
+            this._settings.connect('changed::show-offline-peers', () => this._render()),
+            this._settings.connect('changed::peer-click-action', () => this._render())
         );
 
         // initial fetch + polling
@@ -447,13 +448,16 @@ class TailscaleIndicator extends PanelMenu.Button {
             return;
         }
 
-        // Each peer is a flat clickable row: click copies the peer's
-        // primary IPv4 to the clipboard. Nested submenus inside the
-        // peers submenu were flaky in GNOME Shell 50 and the chevron
-        // suggested submenus where there were none.
+        // Each peer is a flat clickable row: click copies either the
+        // primary IPv4 or the MagicDNS name (controlled by the
+        // peer-click-action setting). No nested submenus — they were
+        // flaky in GNOME Shell 50 and the chevron suggested actions
+        // that didn't exist.
+        const clickAction = this._settings.get_string('peer-click-action');
         sortPeers(visible).forEach(p => {
             const name = shortName(p.DNSName, p.HostName);
             const ip = p.TailscaleIPs?.[0] ?? '';
+            const dns = stripTrailingDot(p.DNSName);
             const os = osLabel(p.OS);
             const tags = [];
             if (p.ExitNode) tags.push(_('exit'));
@@ -466,10 +470,13 @@ class TailscaleIndicator extends PanelMenu.Button {
 
             const item = new PopupMenu.PopupMenuItem(label);
             prependActor(item, makeStatusDot(p.Online));
-            if (ip) {
+
+            const target = clickAction === 'copy-dns' ? dns : ip;
+            const targetLabel = clickAction === 'copy-dns' ? dns : ip;
+            if (target) {
                 item.connect('activate', () => {
-                    copyToClipboard(ip);
-                    notify(_('Copied'), `${ip} (${name})`);
+                    copyToClipboard(target);
+                    notify(_('Copied'), `${targetLabel} (${name})`);
                 });
             } else {
                 item.setSensitive(false);

@@ -12,6 +12,15 @@
       <summary>Show offline peers</summary>
       <description>Whether to list peers that are currently offline.</description>
     </key>
+    <key name="peer-click-action" type="s">
+      <choices>
+        <choice value="copy-ip"/>
+        <choice value="copy-dns"/>
+      </choices>
+      <default>"copy-ip"</default>
+      <summary>What clicking a peer does</summary>
+      <description>"copy-ip" copies the peer's primary Tailscale IPv4 address; "copy-dns" copies the peer's MagicDNS name.</description>
+    </key>
     <key name="override-accept-prefs" type="b">
       <default>false</default>
       <summary>Override accept-routes / accept-dns on connect</summary>
