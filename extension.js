@@ -419,8 +419,14 @@ class TailscaleIndicator extends PanelMenu.Button {
                     item.setOrnament(PopupMenu.Ornament.DOT);
                 if (!p.Online)
                     item.setSensitive(false);
+                // Tailscale's --exit-node accepts an IP or a unique node
+                // name; FQDNs are rejected on some versions, so prefer the
+                // IPv4 address and fall back to the short name.
+                const exitTarget = p.TailscaleIPs?.[0]
+                    || shortName(p.DNSName, p.HostName)
+                    || stripTrailingDot(p.DNSName);
                 item.connect('activate',
-                    () => this._setExitNode(stripTrailingDot(p.DNSName)));
+                    () => this._setExitNode(exitTarget));
                 this._exitSubMenu.menu.addMenuItem(item);
             });
     }

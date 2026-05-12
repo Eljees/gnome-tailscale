@@ -142,12 +142,16 @@ test('visiblePeers honours showOffline', () => {
 // argv builders
 // ---------------------------------------------------------------------------
 
-test('buildUpArgs respects accept flags', () => {
-    assert.deepEqual(buildUpArgs(), ['up']);
-    assert.deepEqual(buildUpArgs({acceptRoutes: true}), ['up', '--accept-routes']);
-    assert.deepEqual(buildUpArgs({acceptDns: true}), ['up', '--accept-dns']);
+test('buildUpArgs always includes --reset and respects accept flags', () => {
+    // --reset is mandatory: without it Tailscale rejects up if any
+    // previously-applied flag (e.g. an exit node) is missing.
+    assert.deepEqual(buildUpArgs(), ['up', '--reset']);
+    assert.deepEqual(buildUpArgs({acceptRoutes: true}),
+        ['up', '--reset', '--accept-routes']);
+    assert.deepEqual(buildUpArgs({acceptDns: true}),
+        ['up', '--reset', '--accept-dns']);
     assert.deepEqual(buildUpArgs({acceptRoutes: true, acceptDns: true}),
-        ['up', '--accept-routes', '--accept-dns']);
+        ['up', '--reset', '--accept-routes', '--accept-dns']);
 });
 
 test('buildDownArgs is just down', () => {
