@@ -5,11 +5,21 @@
 [![GNOME Shell 48–50](https://img.shields.io/badge/GNOME%20Shell-48%20%7C%2049%20%7C%2050-4A86CF.svg)](https://release.gnome.org/)
 
 A small panel indicator for [Tailscale](https://tailscale.com), built for
-GNOME Shell 48 / 49 / 50 (the GJS ESM era).
+GNOME Shell **48, 49, and 50** (the GJS ESM era — Ubuntu 24.04+, Fedora
+40+, and Ubuntu 26.04 "Resolute Raccoon").
 
 > Toggle the daemon, see your tailnet, copy peer IPs/hostnames, pick an
 > exit node, and jump to common Tailscale URLs — without leaving the
 > panel.
+
+## Why
+
+The official Tailscale CLI is excellent but lives in a terminal. GNOME's
+own *VPN* panel doesn't speak the Tailscale control protocol, so day-to-day
+operations (toggle, exit-node, peer IP lookup, ping) all live in `tailscale`
+subcommands. This extension surfaces the parts you actually click on into
+the GNOME panel, **without changing your daemon configuration unless you
+explicitly ask it to**.
 
 ## Features
 
@@ -137,6 +147,16 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for repo layout and conventions.
 Pure logic (formatting, sorting, argv builders, error classification) is
 in [`lib/util.js`](lib/util.js) so it can be tested with Node — no GJS
 runtime needed.
+
+## Contributing
+
+PRs welcome — please read [CONTRIBUTING.md](CONTRIBUTING.md) first. The
+repo is small (≈ 600 lines of GJS + 200 lines of pure JS in `lib/util.js`)
+so a one-evening contribution is realistic. Anything you add to
+`lib/util.js` should come with a test in `tests/`.
+
+If you want to suggest a feature without writing code, open an
+[issue](https://github.com/Joshwaamein/gnome-tailscale/issues).
 
 ## License
 
