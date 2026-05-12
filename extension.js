@@ -38,6 +38,7 @@ import {
     visiblePeers,
     buildUpArgs,
     buildDownArgs,
+    buildSetAcceptArgs,
     buildSetExitNodeArgs,
     withPrivilege,
     classifySubprocessResult,
@@ -557,26 +558,42 @@ class TailscaleIndicator extends PanelMenu.Button {
         // Show the switch as disabled while we work.
         this._toggleItem.setSensitive(false);
         try {
-            const args = enable
-                ? buildUpArgs({
-                    acceptRoutes: this._settings.get_boolean('accept-routes'),
-                    acceptDns: this._settings.get_boolean('accept-dns'),
-                })
-                : buildDownArgs();
-            const argv = withPrivilege(args, this._privilege());
+            const action = enable ? 'tailscale up' : 'tailscale down';
+            const argv = withPrivilege(
+                enable ? buildUpArgs() : buildDownArgs(), this._privilege());
             const res = await runAsync(argv);
             if (!res.ok) {
                 // Revert visual state so the switch reflects reality.
                 this._silentSetToggle(currentlyRunning);
-                this._reportFailure(enable ? 'tailscale up' : 'tailscale down', res);
+                this._reportFailure(action, res);
                 const url = extractAuthUrl(res.stderr) || extractAuthUrl(res.stdout);
                 if (url) {
                     notify(_('Tailscale'), `${_('Login required')}: ${url}`);
                     openUri(url);
                 }
-            } else {
-                notify(_('Tailscale'), enable ? _('Connected') : _('Disconnected'));
+                return;
             }
+
+            // After a successful `up`, push the user's accept-routes /
+            // accept-dns prefs via `tailscale set`. This avoids
+            // `tailscale up`'s "must mention all" error and doesn't clobber
+            // unrelated config (operator, advertise-routes, hostname, ...).
+            if (enable) {
+                const setArgs = buildSetAcceptArgs({
+                    acceptRoutes: this._settings.get_boolean('accept-routes'),
+                    acceptDns:    this._settings.get_boolean('accept-dns'),
+                });
+                if (setArgs) {
+                    const setRes = await runAsync(
+                        withPrivilege(setArgs, this._privilege()));
+                    if (!setRes.ok) {
+                        // Connection itself succeeded; just log+notify the
+                        // softer failure and leave Tailscale up.
+                        this._reportFailure('tailscale set (accept-routes/dns)', setRes);
+                    }
+                }
+            }
+            notify(_('Tailscale'), enable ? _('Connected') : _('Disconnected'));
         } finally {
             this._busy = false;
             // _refresh() will call _render() which re-enables the switch

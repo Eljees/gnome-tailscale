@@ -24,6 +24,7 @@ import {
     visiblePeers,
     buildUpArgs,
     buildDownArgs,
+    buildSetAcceptArgs,
     buildSetExitNodeArgs,
     withPrivilege,
     classifySubprocessResult,
@@ -142,20 +143,31 @@ test('visiblePeers honours showOffline', () => {
 // argv builders
 // ---------------------------------------------------------------------------
 
-test('buildUpArgs always includes --reset and respects accept flags', () => {
-    // --reset is mandatory: without it Tailscale rejects up if any
-    // previously-applied flag (e.g. an exit node) is missing.
-    assert.deepEqual(buildUpArgs(), ['up', '--reset']);
-    assert.deepEqual(buildUpArgs({acceptRoutes: true}),
-        ['up', '--reset', '--accept-routes']);
-    assert.deepEqual(buildUpArgs({acceptDns: true}),
-        ['up', '--reset', '--accept-dns']);
-    assert.deepEqual(buildUpArgs({acceptRoutes: true, acceptDns: true}),
-        ['up', '--reset', '--accept-routes', '--accept-dns']);
+test('buildUpArgs is flag-less', () => {
+    // Settings are applied via `tailscale set`, not via `up`, to avoid
+    // both the "must mention all" error and the destructive --reset path.
+    assert.deepEqual(buildUpArgs(), ['up']);
 });
 
 test('buildDownArgs is just down', () => {
     assert.deepEqual(buildDownArgs(), ['down']);
+});
+
+test('buildSetAcceptArgs emits explicit true/false for each provided pref', () => {
+    assert.deepEqual(
+        buildSetAcceptArgs({acceptRoutes: true, acceptDns: true}),
+        ['set', '--accept-routes=true', '--accept-dns=true']);
+    assert.deepEqual(
+        buildSetAcceptArgs({acceptRoutes: false, acceptDns: false}),
+        ['set', '--accept-routes=false', '--accept-dns=false']);
+    assert.deepEqual(
+        buildSetAcceptArgs({acceptRoutes: true}),
+        ['set', '--accept-routes=true']);
+});
+
+test('buildSetAcceptArgs returns null when nothing is requested', () => {
+    assert.equal(buildSetAcceptArgs(), null);
+    assert.equal(buildSetAcceptArgs({}), null);
 });
 
 test('buildSetExitNodeArgs builds set --exit-node=...', () => {
