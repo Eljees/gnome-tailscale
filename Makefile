@@ -55,7 +55,9 @@ schema-check:  ## Validate schema without writing the compiled file
 
 .PHONY: test
 test:  ## Run unit tests with node:test
-	node --test 'tests/**/*.test.js'
+	# `find` is portable; bash without `shopt -s globstar` (the default
+	# on most CI runners) won't expand `tests/**/*.test.js` itself.
+	node --test $$(find tests -type f -name '*.test.js')
 
 .PHONY: lint
 lint:  ## ESLint over JS sources
