@@ -35,10 +35,11 @@ up the extension.
 ## Tests
 
 ```
-make test           # node --test tests/
-make lint           # eslint
+make test           # node --test, runs all tests/util*.test.js
+make lint           # eslint over extension.js, prefs.js, lib/, tests/
 make schema         # glib-compile-schemas --strict on schemas/
-make ci             # everything CI runs
+make schema-check   # validate schema in a tempdir (no compiled output)
+make ci             # everything CI runs (lint + schema-check + tests)
 ```
 
 CI runs all three on every push.

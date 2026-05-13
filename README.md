@@ -151,9 +151,11 @@ runtime needed.
 ## Contributing
 
 PRs welcome — please read [CONTRIBUTING.md](CONTRIBUTING.md) first. The
-repo is small (≈ 600 lines of GJS + 200 lines of pure JS in `lib/util.js`)
-so a one-evening contribution is realistic. Anything you add to
-`lib/util.js` should come with a test in `tests/`.
+repo is intentionally small: a thin GJS panel indicator in
+`extension.js`, an Adwaita preferences window in `prefs.js`, and a
+pure-JS helper module in `lib/util.js` that's separately unit-tested
+with Node. Anything you add to `lib/util.js` should come with a test
+in `tests/`.
 
 If you want to suggest a feature without writing code, open an
 [issue](https://github.com/Joshwaamein/gnome-tailscale/issues).
