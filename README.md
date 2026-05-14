@@ -111,7 +111,8 @@ gnome-extensions prefs tailscale@Joshwaamein.github.io
 | Accept subnet routes | on | Pushed via `tailscale set` only when the override above is on. |
 | Accept MagicDNS | on | Pushed via `tailscale set` only when the override above is on. |
 | Allow LAN when using exit node | on | Adds `--exit-node-allow-lan-access=true` when picking an exit node. |
-| Use pkexec for up/down | on | Run privileged commands via `pkexec` (a polkit password dialog). Turn off after configuring passwordless Tailscale — see *Privileges* in the prefs window for two ways to do that. |
+| Use pkexec for up/down | on | Run privileged commands via `pkexec` (a polkit password dialog). To turn this off, first run `sudo tailscale set --operator=$USER` (Option A in the prefs window). The sudoers/alias recipe (Option B) is a terminal-only convenience and does **not** affect the panel toggle. |
+
 
 ## Troubleshooting
 

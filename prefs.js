@@ -123,18 +123,24 @@ export default class TailscalePreferences extends ExtensionPreferences {
         const privGroup = new Adw.PreferencesGroup({
             title: 'Privileges',
             description:
-                'tailscale up/down/set need root. By default we use pkexec ' +
-                'so GNOME shows a polkit password dialog. Two ways to skip ' +
-                'the prompt are described below.',
+                'By default `tailscale up/down/set` need root, so the ' +
+                'extension wraps them in pkexec and GNOME shows a polkit ' +
+                'password dialog. To skip the prompt, configure Option A ' +
+                'below — that is the only setup that lets the extension ' +
+                'run the CLI directly as your user. Option B is a ' +
+                'terminal-only convenience and does NOT remove the ' +
+                'pkexec dialog on its own.',
         });
         page.add(privGroup);
 
         const pkexec = new Adw.SwitchRow({
             title: 'Use pkexec for privileged commands',
             subtitle:
-                'When off, the extension runs `tailscale` directly. Use one ' +
-                'of the passwordless setups below first or commands will fail.',
+                'When off, the extension spawns `tailscale` directly (no ' +
+                'shell, so sudo aliases do NOT apply). Run Option A first ' +
+                'or up/down will fail with “Permission denied”.',
         });
+
         settings.bind('pkexec-for-toggle', pkexec, 'active',
             Gio.SettingsBindFlags.DEFAULT);
         privGroup.add(pkexec);
@@ -153,22 +159,25 @@ export default class TailscalePreferences extends ExtensionPreferences {
         ));
 
         const optB = new Adw.ExpanderRow({
-            title: 'Option B — Passwordless sudo for the tailscale CLI',
-            subtitle: 'Allow sudo without a password just for /usr/bin/tailscale.',
+            title: 'Option B — Passwordless sudo for the tailscale CLI (terminal only)',
+            subtitle: 'Convenience for your shell. Does NOT affect this extension.',
         });
         privGroup.add(optB);
         optB.add_row(infoRow(
-            "Write a sudoers drop-in (substitutes your current username\n" +
-            "via $USER — sudo itself does NOT expand shell variables):\n\n" +
+            "This makes `tailscale` passwordless in a terminal. It does NOT\n" +
+            "change anything for this extension — the panel toggle spawns the\n" +
+            "CLI directly (no shell), so a `sudo` alias never runs. Only\n" +
+            "Option A above lets you turn `Use pkexec` off.\n\n" +
+            "Write a sudoers drop-in (sudoers does NOT expand $USER, so\n" +
+            "let the shell substitute your username before piping):\n\n" +
             "    echo \"$USER ALL=(root) NOPASSWD: /usr/bin/tailscale\" \\\n" +
             "      | sudo tee /etc/sudoers.d/tailscale\n" +
             "    sudo chmod 0440 /etc/sudoers.d/tailscale\n\n" +
             "Then alias it in your shell so existing tailscale commands\n" +
             "keep working without typing sudo:\n\n" +
-            "    alias tailscale='sudo tailscale'\n\n" +
-            "With either Option A or B in place you can turn the\n" +
-            "`Use pkexec` switch above off."
+            "    alias tailscale='sudo tailscale'"
         ));
+
     }
 }
 
