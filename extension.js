@@ -215,8 +215,8 @@ class TailscaleIndicator extends PanelMenu.Button {
         // settings change watchers -------------------------------------------
         this._settingsSignals.push(
             this._settings.connect('changed::poll-interval', () => this._restartPolling()),
-            this._settings.connect('changed::show-offline-peers', () => this._render()),
-            this._settings.connect('changed::peer-click-action', () => this._render())
+            this._settings.connect('changed::show-offline-peers', () => this._renderPeers()),
+            this._settings.connect('changed::peer-click-action', () => this._renderPeers())
         );
 
         // initial fetch + polling
@@ -270,7 +270,8 @@ class TailscaleIndicator extends PanelMenu.Button {
         // the subprocess layer would surface.
         if (!findInPath(TAILSCALE_BIN)) {
             this._status = null;
-            this._render({error: _('Tailscale CLI not found in PATH')});
+            this._lastError = null;
+            this._render({error: _('Tailscale CLI not found in PATH'), missingCli: true});
             return;
         }
 
@@ -300,7 +301,7 @@ class TailscaleIndicator extends PanelMenu.Button {
     // rendering
     // ------------------------------------------------------------------
 
-    _render({error = null} = {}) {
+    _render({error = null, missingCli = false} = {}) {
         const cls = classifyBackendState(this._status?.BackendState);
         const running = cls === 'running';
         this._icon.gicon = this._loadIcon(running ? 'tailscale-connected' : 'tailscale-disconnected');
@@ -325,14 +326,21 @@ class TailscaleIndicator extends PanelMenu.Button {
         const ableToToggle = !this._busy && cls !== 'unknown';
         this._toggleItem.setSensitive(ableToToggle);
 
-        this._renderContextActions(cls, error);
+        this._renderContextActions(cls, error, missingCli);
         this._renderSelf();
         this._renderExitNodes();
         this._renderPeers();
     }
 
-    _renderContextActions(cls, error) {
+    _renderContextActions(cls, error, missingCli) {
         this._contextSection.removeAll();
+
+        if (missingCli) {
+            const inst = new PopupMenu.PopupMenuItem(_('How to install Tailscale…'));
+            inst.connect('activate', () => openUri(TAILSCALE_DOWNLOAD_URL));
+            this._contextSection.addMenuItem(inst);
+            return;
+        }
 
         if (error && this._lastError) {
             const item = new PopupMenu.PopupMenuItem(_('Copy error details'));
@@ -341,11 +349,6 @@ class TailscaleIndicator extends PanelMenu.Button {
                 notify(_('Tailscale'), _('Error details copied to clipboard'));
             });
             this._contextSection.addMenuItem(item);
-            if (!findInPath(TAILSCALE_BIN)) {
-                const inst = new PopupMenu.PopupMenuItem(_('How to install Tailscale…'));
-                inst.connect('activate', () => openUri(TAILSCALE_DOWNLOAD_URL));
-                this._contextSection.addMenuItem(inst);
-            }
             return;
         }
 
